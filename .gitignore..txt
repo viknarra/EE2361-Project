@@ -1,0 +1,40 @@
+
+# =====================================
+# MPLAB X generated files
+# =====================================
+
+# Compiled build outputs
+/build/
+/dist/
+
+# Generated configuration flags
+/.generated_files/
+
+# MPLAB queue logs
+/queuelogs/
+
+# MPLAB trace logs
+*.log
+*.log.inx
+
+# =====================================
+# User-specific project settings
+# =====================================
+
+# Private MPLAB X settings
+/nbproject/private/
+
+# =====================================
+# Compiler generated files
+# =====================================
+
+*.o
+*.d
+*.elf
+*.hex
+*.map
+*.cof
+*.a
+*.pre
+*.sdb
+*.sym
