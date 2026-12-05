@@ -1,0 +1,14 @@
+# Build and distribution outputs
+build/
+dist/
+disassembly/
+*.hex
+*.elf
+*.map
+*.o
+*.d
+
+# User-specific and auto-generated MPLAB X files
+nbproject/private/
+nbproject/Makefile-*
+nbproject/Package-*.bash
