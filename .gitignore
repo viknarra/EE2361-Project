@@ -24,6 +24,10 @@
 # Private MPLAB X settings
 /nbproject/private/
 
+# MPLAB X temporary files
+/debug/
+/nbproject/private/
+
 # =====================================
 # Compiler generated files
 # =====================================
