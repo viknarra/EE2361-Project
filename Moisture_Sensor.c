@@ -7,6 +7,8 @@
 
 #define BUFSIZE 1024
 #define NUMSAMPLES 238
+#define SOILDRY 600 // soil is dry if above this
+#define SOILWET 450 // turn pump on if below this 
 #include <p24Fxxxx.h>
 #include <xc.h>
 #include <stdlib.h>
@@ -44,6 +46,12 @@ void setup(void) {
     AD1PCFG = 0xFFFC;
     TRISAbits.TRISA0 = 1;
     TRISAbits.TRISA1 = 1;
+    TRISBbits.TRISB8 = 0; //relay --> pump (IN1)
+    TRISBbits.TRISB9 = 0;  //relay --> pump (IN2)
+    LATBbits.LATB8 = 1; // 0 = Pump on, pump off = 1 pump 1 
+    LATBbits.LATB9 = 1;  // pump 2 start pump off
+    ODCBbits.ODB8 = 1; // Open Drain, difference: making LATB to 1 makes the pin floating
+    ODCBbits.ODB9 = 1;
 
     // Initialize ADC registers
     AD1CON1 = 0;
@@ -76,6 +84,20 @@ void setup(void) {
     // Turn ADC on
     AD1CON1bits.ADON = 1;
 }
+
+void delay_ms (int time) {
+    T1CON = 0;
+    T1CONbits.TCKPS = 0b00;     // 1:1
+    TMR1 = 0;
+    PR1 = 15999; // 1ms 
+    _T1IF = 0;
+    T1CONbits.TON = 1;
+    while (time--){ // count down until timer reaches zero
+        while (!_T1IF ); // every time 1 ms (1 period) is trigger _T1IF becomes 1. Count by 1 ms until time counts to 0
+        _T1IF = 0; 
+    }
+}
+
 
 void putVal(unsigned int soilvalue, unsigned int lightvalue) {
 
@@ -120,13 +142,29 @@ int getAvg(volatile unsigned int *buffer) {
     return (int) (sum/NUMSAMPLES);        
 }
 
-int main(void) {
 
+int main(void) {
+    char water = 0;
     initBuffer();
     setup();
-
+    delay_ms(100); //let buffer fill need???
     while(1) {
-
+       int soil = getAvg(soil_buffer);
+       if (soil >= SOILDRY){ 
+           water = 1;
+       }
+       else if (soil <= SOILWET ) {
+           water = 0;
+       }
+       if (water) {
+           // turn on pump
+           LATBbits.LATB8 = 0; //turn on pump 1
+           LATBbits.LATB9 = 0; // turn on pump 2 
+           delay_ms(1000); // delay for 1000ms
+           LATBbits.LATB8 = 1; // turn off pump 1
+           LATBbits.LATB9 = 1; //turn off pump 2
+           delay_ms(5000); // delay for 5000ms 
+       }
     }
 
     return 0;
