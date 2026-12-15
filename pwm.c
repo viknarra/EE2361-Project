@@ -108,7 +108,6 @@ void setStop(void){
 int main(void)
 {
     initServo();
-    
-    while (1) {
-        setForward();
-    }    
+    setServo_1(00);
+    while (1);
+}
