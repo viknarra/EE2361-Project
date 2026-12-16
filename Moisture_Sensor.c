@@ -7,8 +7,9 @@
 
     #define BUFSIZE 1024
     #define NUMSAMPLES 238
-    #define SOILDRY 600 // soil is dry if above this
-    #define SOILWET 450 // turn pump on if below this 
+    #define SOILDRY 746 // soil is dry if above this
+    #define SOILWET 700 // keep pump off if below this 
+    #define DARK 400
     #include <p24Fxxxx.h>
     #include <xc.h>
     #include <stdlib.h>
@@ -148,6 +149,7 @@
 
     int main(void) {
         char water = 0;
+        int P = 0;
         initBuffer();
         setup();
         delay_ms(100); //let buffer fill need???
@@ -159,13 +161,23 @@
            else if (soil <= SOILWET ) {
                water = 0;
            }
+           int light = getAvg(light_buffer);
+           if (light < DARK){
+               P = 1;
+           }
+           else{
+              P = 0;
+           }
+           if(P){
+           //lcd display turn on
+           }
            if (water) {
                // turn on pump
                LATBbits.LATB8 = 0; //turn on pump 1
-               LATBbits.LATB9 = 0; // turn on pump 2 
+               
                delay_ms(1000); // delay for 1000ms
                LATBbits.LATB8 = 1; // turn off pump 1
-               LATBbits.LATB9 = 1; //turn off pump 2
+            
                delay_ms(5000); // delay for 5000ms 
            }
         }
