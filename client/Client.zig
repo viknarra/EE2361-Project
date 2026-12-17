@@ -95,23 +95,23 @@ pub fn main(init: std.process.Init) !void {
         // =====================================================================
         // Send Logitech Controller data or set new device file
         // =====================================================================
-        const message: []const u8 = &.{ 1, 0, 0, 0 };
-        socket.send(custom_io, &server_address, message) catch |err| {
-            log.warn("Got error while sending; {}", .{err});
-        };
+        // const message: []const u8 = &.{ 1, 0, 0, 0 };
+        // socket.send(custom_io, &server_address, message) catch |err| {
+        //     log.warn("Got error while sending; {}", .{err});
+        // };
         if (logitech_controller) |_| {
             const read_from_logitech = read_logitech.cancel(custom_io);
             if (read_from_logitech) |v| {
                 logitech_controller_data = v.data;
-                // const pic_data = protocol.controllerDataToPICData(logitech_controller_data);
-                //
-                // var dgram: [1024]u8 = undefined;
-                //
-                // const message = protocol.writeData(pic_data, &dgram);
+                const pic_data = protocol.controllerDataToPICData(logitech_controller_data);
 
-                // _ = socket.send(init.io, &server_address, "random_data") catch |err| {
-                //     log.warn("Got error while sending; {}", .{err});
-                // };
+                var dgram: [1024]u8 = undefined;
+
+                const message = protocol.writeData(pic_data, &dgram);
+
+                _ = socket.send(init.io, &server_address, message) catch |err| {
+                    log.warn("Got error while sending; {}", .{err});
+                };
             } else |err| {
                 switch (err) {
                     input_devices.ControllerReadError.LostController => {

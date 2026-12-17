@@ -47,3 +47,5 @@
 zig-out/
 .zig-cache/
 zig-pkg/
+
+mcc-manifest-autosave.yml

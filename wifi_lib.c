@@ -203,43 +203,6 @@ struct ConInfo* getConPtr(){
     return &local_con_info;
 }
 
-//void getController() {
-//    if (!s_new_msg_available) {
-//        return;
-//    }
-//    s_new_msg_available = false;
-//    
-//    /* Briefly disable INT1 while copying shared state written by event/driver flow */
-//    IEC1bits.INT1IE = 0;
-//    
-//    printf("con: %d\n", s_driver_rx_buf[0]);
-//    local_con_info.drive_forward = s_driver_rx_buf[0];
-//    local_con_info.drive_backward = s_driver_rx_buf[1];
-//    local_con_info.drive_left = s_driver_rx_buf[2];
-//    local_con_info.drive_right = s_driver_rx_buf[3];
-//    
-//    IEC1bits.INT1IE = 1;
-//}
-
-//void getController(void)
-//{
-//    uint8_t b0 = 0, b1 = 0, b2 = 0, b3 = 0;
-//
-//    IEC1bits.INT1IE = 0;
-//    if (s_new_msg_available) {
-//        s_new_msg_available = false;
-//        b0 = s_latest_msg[0];
-//        b1 = s_latest_msg[1];
-//        b2 = s_latest_msg[2];
-//        b3 = s_latest_msg[3];
-//    }
-//    IEC1bits.INT1IE = 1;
-//
-//
-//
-////    printf("con: %u %u %u %u\r\n", local_con_info.drive_forward, local_con_info.drive_backward, local_con_info.drive_left, local_con_info.drive_right);
-//}
-
 void getController(void)
 {
     uint8_t b0 = 0, b1 = 0, b2 = 0, b3 = 0;
@@ -265,18 +228,22 @@ void getController(void)
     local_con_info.drive_left     = (b2 != 0U);
     local_con_info.drive_right    = (b3 != 0U);
 
-    printf("con: %u %u %u %u\r\n",
-           (unsigned)local_con_info.drive_forward,
-           (unsigned)local_con_info.drive_backward,
-           (unsigned)local_con_info.drive_left,
-           (unsigned)local_con_info.drive_right);
+//    if (b0 | b1 | b2 | b3) {
+//        printf("con: %u %u %u %u\r\n",
+//           (unsigned)local_con_info.drive_forward,
+//           (unsigned)local_con_info.drive_backward,
+//           (unsigned)local_con_info.drive_left,
+//           (unsigned)local_con_info.drive_right);
+//    }
 }
 
 static void arm_udp_recv(SOCKET sock)
 {
     if (sock >= 0) {
         int8_t err = recvfrom(sock, s_driver_rx_buf, sizeof(s_driver_rx_buf), 0);
-        printf("got recvfrom error: %d\n", err);
+        if (err) {
+            printf("got recvfrom error: %d\n", err);
+        }
     } else {
         printf("invalid sock\n");
     }
@@ -363,7 +330,7 @@ static void arm_udp_recv(SOCKET sock)
 //}
 
 void m2m_socket_handle_events(SOCKET sock, t_m2mSocketEventType eventCode, t_socketEventData *p_eventData) {
-    printf("sock_cb: sock=%d event=%d\r\n", (int)sock, (int)eventCode);
+//    printf("sock_cb: sock=%d event=%d\r\n", (int)sock, (int)eventCode);
     switch (eventCode) {
         case M2M_SOCKET_BIND_EVENT:
             g_bindOccurred = true;
@@ -412,7 +379,7 @@ void m2m_socket_handle_events(SOCKET sock, t_m2mSocketEventType eventCode, t_soc
                 memcpy(s_latest_msg, p_eventData->recvMsg.p_rxBuf, n);
                 s_latest_msg[n] = '\0';
                 s_new_msg_available = true;
-                printf("received packet (%u bytes)\r\n", (unsigned)n);
+//                printf("received packet (%u bytes)\r\n", (unsigned)n);
             }
             /* Re-arm recvfrom() for subsequent datagrams */
             arm_udp_recv(sock);

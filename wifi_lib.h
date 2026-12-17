@@ -11,6 +11,7 @@ struct ConInfo{
 void initWifi();
 void spinWifi();
 struct ConInfo* getConPtr();
+void getController();
 
 
 #endif	/* WIFI_LIB_H */

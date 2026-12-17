@@ -13,6 +13,7 @@
     #include <p24Fxxxx.h>
     #include <xc.h>
     #include <stdlib.h>
+    #include "wifi_lib.h"
 
     // PIC24FJ64GA002 Configuration Bit Settings
     // CW1: FLASH CONFIGURATION WORD 1 (see PIC24 Family Reference Manual 24.1)
@@ -152,8 +153,29 @@
         int P = 0;
         initBuffer();
         setup();
+        
+        SYSTEM_Initialize();
+        struct ConInfo* controller = getConPtr();
+        initWifi();
+        
         delay_ms(100); //let buffer fill need???
         while(1) {
+           spinWifi();
+           getController();
+           
+           if (
+                   controller->drive_forward | 
+                   controller->drive_backward |
+                   controller->drive_left |
+                   controller->drive_right
+                   ) {
+                   printf("con: %u %u %u %u\r\n",
+           (unsigned)controller->drive_forward,
+           (unsigned)controller->drive_backward,
+           (unsigned)controller->drive_left,
+           (unsigned)controller->drive_right);
+           }
+           
            int soil = getAvg(soil_buffer);
            if (soil >= SOILDRY){ 
                water = 1;

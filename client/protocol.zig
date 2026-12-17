@@ -17,7 +17,7 @@ pub const PICControllerData = struct {
 pub fn writeData(data: PICControllerData, dgram: []u8) []const u8 {
     std.debug.assert(dgram.len >= 4);
     dgram[0] = @intFromBool(data.drive_forward);
-    dgram[1] = @intFromBool(data.drive_left);
+    dgram[1] = @intFromBool(data.drive_backward);
     dgram[2] = @intFromBool(data.drive_left);
     dgram[3] = @intFromBool(data.drive_right);
     return dgram[0..4];
