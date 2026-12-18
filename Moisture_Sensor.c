@@ -18,8 +18,6 @@
     #include "pwm.h"
 #include "stdio.h"
 
-//    #include "pwm.h"
-#include "mcc_generated_files/mcc.h"
 
 
 
@@ -158,19 +156,22 @@ int getAvg(volatile unsigned int *buffer) {
 int main(void) {
 
 
-    SYSTEM_Initialize();
-    char water = 0;
-    int P = 0;
-//    initBuffer();
-//    setup();
-    lcd_init();
-    delay_ms_asm(1000);
-    struct ConInfo* controller = getConPtr();
-    initWifi();
+//    SYSTEM_Initialize();
+//    char water = 0;
+//    int P = 0;
+//    //    initBuffer();
+//    //    setup();
+//    //    lcd_init();
+//    delay_ms_asm(1000);
+//    struct ConInfo* controller = getConPtr();
+//    initWifi();
+    initServo();
 
     delay_ms_asm(100);
     //        delay_ms(100); //let buffer fill need???
+    long counter = 0;
     while (1) {
+        
 //        int soil = getAvg(soil_buffer);
 //        if (soil >= SOILDRY) {
 //            water = 1;
@@ -183,7 +184,8 @@ int main(void) {
 //        } else {
 //            P = 0;
 //        }
-//        if (water) {
+//        if (water && counter > 250000) {
+//           
 //            // turn on pump
 //            LATBbits.LATB14 = 0; //turn on pump 1
 //
@@ -192,33 +194,35 @@ int main(void) {
 //
 //            delay_ms(5000); // delay for 5000ms 
 //        }
-        spinWifi();
-        getController();
-        printFace();
+//        spinWifi();
+//        getController();
+        //        printFace();
 
-        //       if (
-        //               controller->drive_forward | 
-        //               controller->drive_backward |
-        //               controller->drive_left |
-        //               controller->drive_right
-        //               ) {
-        //               printf("con: %u %u %u %u\r\n",
-        //       (unsigned)controller->drive_forward,
-        //       (unsigned)controller->drive_backward,
-        //       (unsigned)controller->drive_left,
-        //       (unsigned)controller->drive_right);
-        //           }
+        //               if (
+        //                       controller->drive_forward | 
+        //                       controller->drive_backward |
+        //                       controller->drive_left |
+        //                       controller->drive_right
+        //                       ) {
+        //                       printf("con: %u %u %u %u\r\n",
+        //               (unsigned)controller->drive_forward,
+        //               (unsigned)controller->drive_backward,
+        //               (unsigned)controller->drive_left,
+        //               (unsigned)controller->drive_right);
+        //                   }
 
-        if (controller->drive_forward) {
-            setForward();
-        } else if (controller->drive_left) {
-            setLeft();
-        } else if (controller->drive_right) {
-            setRight();
-        } else {
-            setStop();
-        }
-
+        setForward();
+//        if (controller->drive_forward) {
+//            setForward();
+//        } else if (controller->drive_left) {
+//            setLeft();
+//        } else if (controller->drive_right) {
+//            setRight();
+//        } else {
+//            setStop();
+//        }
+        
+        counter += 1;
     }
 
 
