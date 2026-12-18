@@ -89,54 +89,54 @@ MP_LINKER_FILE_OPTION=,--script=p24FJ64GA002.gld
 # ------------------------------------------------------------------------------------
 # Rules for buildStep: compile
 ifeq ($(TYPE_IMAGE), DEBUG_RUN)
-${OBJECTDIR}/Moisture_Sensor.o: Moisture_Sensor.c  .generated_files/flags/default/ac042892ff196627df6575fb89ae384dacdbdffb .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+${OBJECTDIR}/Moisture_Sensor.o: Moisture_Sensor.c  .generated_files/flags/default/66e924504d050b1bf00fab1e668083a36fdb49c6 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}" 
 	@${RM} ${OBJECTDIR}/Moisture_Sensor.o.d 
 	@${RM} ${OBJECTDIR}/Moisture_Sensor.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  Moisture_Sensor.c  -o ${OBJECTDIR}/Moisture_Sensor.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/Moisture_Sensor.o.d"      -g -D__DEBUG -D__MPLAB_DEBUGGER_SNAP=1    -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"${PROJECT_DIR}/lcdDisplay" -I"${PROJECT_DIR}/mcc_generated_files" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	${MP_CC} $(MP_EXTRA_CC_PRE)  Moisture_Sensor.c  -o ${OBJECTDIR}/Moisture_Sensor.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/Moisture_Sensor.o.d"      -g -D__DEBUG -D__MPLAB_DEBUGGER_SNAP=1    -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"${PROJECT_DIR}/lcdDisplay" -I"${PROJECT_DIR}/mcc_generated_files" -I"winc1500" -I"winc1500/src" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 	
-${OBJECTDIR}/pwm.o: pwm.c  .generated_files/flags/default/305b30345f1ae4f2adc58871df2e9d5b57016dee .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+${OBJECTDIR}/pwm.o: pwm.c  .generated_files/flags/default/ba8a2c86d04323c68f3aef013d5133a7a9e76c99 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}" 
 	@${RM} ${OBJECTDIR}/pwm.o.d 
 	@${RM} ${OBJECTDIR}/pwm.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  pwm.c  -o ${OBJECTDIR}/pwm.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/pwm.o.d"      -g -D__DEBUG -D__MPLAB_DEBUGGER_SNAP=1    -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"${PROJECT_DIR}/lcdDisplay" -I"${PROJECT_DIR}/mcc_generated_files" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	${MP_CC} $(MP_EXTRA_CC_PRE)  pwm.c  -o ${OBJECTDIR}/pwm.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/pwm.o.d"      -g -D__DEBUG -D__MPLAB_DEBUGGER_SNAP=1    -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"${PROJECT_DIR}/lcdDisplay" -I"${PROJECT_DIR}/mcc_generated_files" -I"winc1500" -I"winc1500/src" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 	
-${OBJECTDIR}/lcdDisplay/djolibC.o: lcdDisplay/djolibC.c  .generated_files/flags/default/b5e46075371fd647c3c56dd716963546e17c5943 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+${OBJECTDIR}/lcdDisplay/djolibC.o: lcdDisplay/djolibC.c  .generated_files/flags/default/74b15707a24455a79abac5a35ced3819b6c78997 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}/lcdDisplay" 
 	@${RM} ${OBJECTDIR}/lcdDisplay/djolibC.o.d 
 	@${RM} ${OBJECTDIR}/lcdDisplay/djolibC.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  lcdDisplay/djolibC.c  -o ${OBJECTDIR}/lcdDisplay/djolibC.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/lcdDisplay/djolibC.o.d"      -g -D__DEBUG -D__MPLAB_DEBUGGER_SNAP=1    -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"${PROJECT_DIR}/lcdDisplay" -I"${PROJECT_DIR}/mcc_generated_files" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	${MP_CC} $(MP_EXTRA_CC_PRE)  lcdDisplay/djolibC.c  -o ${OBJECTDIR}/lcdDisplay/djolibC.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/lcdDisplay/djolibC.o.d"      -g -D__DEBUG -D__MPLAB_DEBUGGER_SNAP=1    -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"${PROJECT_DIR}/lcdDisplay" -I"${PROJECT_DIR}/mcc_generated_files" -I"winc1500" -I"winc1500/src" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 	
-${OBJECTDIR}/lcdDisplay/lcdanimations.o: lcdDisplay/lcdanimations.c  .generated_files/flags/default/7e31654316032fb0c69fa0877db8e75c74dd24e4 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+${OBJECTDIR}/lcdDisplay/lcdanimations.o: lcdDisplay/lcdanimations.c  .generated_files/flags/default/307520fda29bcc37c2ceaf2d075cb05ff69f3d24 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}/lcdDisplay" 
 	@${RM} ${OBJECTDIR}/lcdDisplay/lcdanimations.o.d 
 	@${RM} ${OBJECTDIR}/lcdDisplay/lcdanimations.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  lcdDisplay/lcdanimations.c  -o ${OBJECTDIR}/lcdDisplay/lcdanimations.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/lcdDisplay/lcdanimations.o.d"      -g -D__DEBUG -D__MPLAB_DEBUGGER_SNAP=1    -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"${PROJECT_DIR}/lcdDisplay" -I"${PROJECT_DIR}/mcc_generated_files" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	${MP_CC} $(MP_EXTRA_CC_PRE)  lcdDisplay/lcdanimations.c  -o ${OBJECTDIR}/lcdDisplay/lcdanimations.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/lcdDisplay/lcdanimations.o.d"      -g -D__DEBUG -D__MPLAB_DEBUGGER_SNAP=1    -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"${PROJECT_DIR}/lcdDisplay" -I"${PROJECT_DIR}/mcc_generated_files" -I"winc1500" -I"winc1500/src" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 	
 else
-${OBJECTDIR}/Moisture_Sensor.o: Moisture_Sensor.c  .generated_files/flags/default/4ae76458a4d7b78b170abc2b133e4f196d93fa8f .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+${OBJECTDIR}/Moisture_Sensor.o: Moisture_Sensor.c  .generated_files/flags/default/af785b8fba4346bb0559c43686493e510bd5c2fa .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}" 
 	@${RM} ${OBJECTDIR}/Moisture_Sensor.o.d 
 	@${RM} ${OBJECTDIR}/Moisture_Sensor.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  Moisture_Sensor.c  -o ${OBJECTDIR}/Moisture_Sensor.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/Moisture_Sensor.o.d"        -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"${PROJECT_DIR}/lcdDisplay" -I"${PROJECT_DIR}/mcc_generated_files" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	${MP_CC} $(MP_EXTRA_CC_PRE)  Moisture_Sensor.c  -o ${OBJECTDIR}/Moisture_Sensor.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/Moisture_Sensor.o.d"        -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"${PROJECT_DIR}/lcdDisplay" -I"${PROJECT_DIR}/mcc_generated_files" -I"winc1500" -I"winc1500/src" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 	
-${OBJECTDIR}/pwm.o: pwm.c  .generated_files/flags/default/a24325853c1195bf3373c6c5110fbf0ad2810020 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+${OBJECTDIR}/pwm.o: pwm.c  .generated_files/flags/default/9e3b1e8b6e7c935b720c311110a6abad8e6a0069 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}" 
 	@${RM} ${OBJECTDIR}/pwm.o.d 
 	@${RM} ${OBJECTDIR}/pwm.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  pwm.c  -o ${OBJECTDIR}/pwm.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/pwm.o.d"        -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"${PROJECT_DIR}/lcdDisplay" -I"${PROJECT_DIR}/mcc_generated_files" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	${MP_CC} $(MP_EXTRA_CC_PRE)  pwm.c  -o ${OBJECTDIR}/pwm.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/pwm.o.d"        -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"${PROJECT_DIR}/lcdDisplay" -I"${PROJECT_DIR}/mcc_generated_files" -I"winc1500" -I"winc1500/src" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 	
-${OBJECTDIR}/lcdDisplay/djolibC.o: lcdDisplay/djolibC.c  .generated_files/flags/default/91b50b457ade08f0753338aa87bf5715df7b4813 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+${OBJECTDIR}/lcdDisplay/djolibC.o: lcdDisplay/djolibC.c  .generated_files/flags/default/25009c71edcaf6f0c0473fcf98095837d9b03428 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}/lcdDisplay" 
 	@${RM} ${OBJECTDIR}/lcdDisplay/djolibC.o.d 
 	@${RM} ${OBJECTDIR}/lcdDisplay/djolibC.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  lcdDisplay/djolibC.c  -o ${OBJECTDIR}/lcdDisplay/djolibC.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/lcdDisplay/djolibC.o.d"        -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"${PROJECT_DIR}/lcdDisplay" -I"${PROJECT_DIR}/mcc_generated_files" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	${MP_CC} $(MP_EXTRA_CC_PRE)  lcdDisplay/djolibC.c  -o ${OBJECTDIR}/lcdDisplay/djolibC.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/lcdDisplay/djolibC.o.d"        -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"${PROJECT_DIR}/lcdDisplay" -I"${PROJECT_DIR}/mcc_generated_files" -I"winc1500" -I"winc1500/src" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 	
-${OBJECTDIR}/lcdDisplay/lcdanimations.o: lcdDisplay/lcdanimations.c  .generated_files/flags/default/a6616cd54ed736e5e93e38fce05184a6fb5b0861 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+${OBJECTDIR}/lcdDisplay/lcdanimations.o: lcdDisplay/lcdanimations.c  .generated_files/flags/default/74d352f0c3d94285fdb95d9fc206f3cea3662828 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}/lcdDisplay" 
 	@${RM} ${OBJECTDIR}/lcdDisplay/lcdanimations.o.d 
 	@${RM} ${OBJECTDIR}/lcdDisplay/lcdanimations.o 
-	${MP_CC} $(MP_EXTRA_CC_PRE)  lcdDisplay/lcdanimations.c  -o ${OBJECTDIR}/lcdDisplay/lcdanimations.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/lcdDisplay/lcdanimations.o.d"        -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"${PROJECT_DIR}/lcdDisplay" -I"${PROJECT_DIR}/mcc_generated_files" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
+	${MP_CC} $(MP_EXTRA_CC_PRE)  lcdDisplay/lcdanimations.c  -o ${OBJECTDIR}/lcdDisplay/lcdanimations.o  -c -mcpu=$(MP_PROCESSOR_OPTION)  -MP -MMD -MF "${OBJECTDIR}/lcdDisplay/lcdanimations.o.d"        -g -omf=elf -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -O0 -I"${PROJECT_DIR}/lcdDisplay" -I"${PROJECT_DIR}/mcc_generated_files" -I"winc1500" -I"winc1500/src" -msmart-io=1 -Wall -msfr-warn=off    -mdfp="${DFP_DIR}/xc16"
 	
 endif
 
