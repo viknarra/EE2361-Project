@@ -45,7 +45,7 @@ void initServo(void) {
     
         // PPS for OC2 -> RP11
     __builtin_write_OSCCONL(OSCCON & 0xbf);
-    RPOR5bits.RP11R = 19;
+    RPOR6bits.RP12R = 19;
     __builtin_write_OSCCONL(OSCCON | 0x40);
 
 

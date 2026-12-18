@@ -14,101 +14,38 @@
     #include <xc.h>
     #include <stdlib.h>
     #include "wifi_lib.h"
-    #include "djolib.h"
-//    #include "pwm.h"
-#include "mcc.h"
+    #include "lcdDisplay/djolib.h"
+    #include "pwm.h"
+#include "mcc_generated_files/mcc.h"
 #include "stdio.h"
 
-void initServo(void) {
-    TRISBbits.TRISB4 = 0;       // RB4 output both for motor
-    TRISBbits.TRISB12 = 0;       //RB12 output for motor
-    TRISAbits.TRISA3 = 0;       //RA3 output PH picks the direction (polarity) when 1 goes one direction when 0 goes other (motor 1)
 
-    // PPS for OC1 -> RP4
-    __builtin_write_OSCCONL(OSCCON & 0xbf);
-    RPOR2bits.RP4R = 18;
-    __builtin_write_OSCCONL(OSCCON | 0x40);
-    
-        // PPS for OC2 -> RP11
-    __builtin_write_OSCCONL(OSCCON & 0xbf);
-    RPOR5bits.RP11R = 19;
-    __builtin_write_OSCCONL(OSCCON | 0x40);
-
-
-    // OC1 PWM mode   Left motor
-    OC1CON = 0;
-    OC1R = 0;          // start stopped
-    OC1RS = 0;          // How long motor stays HIGH during the period
-    OC1CONbits.OCTSEL = 1;      // timer 3
-    OC1CONbits.OCM = 0b110;
-
-    //OC2 PWM mode     Right motor
-    OC2CON = 0;
-    OC2R = 0;          // start stopped
-    OC2RS = 0;
-    OC2CONbits.OCTSEL = 1;      // timer 3
-    OC2CONbits.OCM = 0b110;
-    
-    //PH initialization
-    LATAbits.LATA3 = 1; //PH direction for both  motors
-    
-    // Timer 3 intialization
-    T3CON = 0;
-    T3CONbits.TCKPS = 0b00;     // 1:1
-    TMR3 = 0;
-    PR3 = 799; // 20kHz freq
-    T3CONbits.TON = 1;
-    
-}
 
 // To turn left the left motor should have less speed than the right mode
 // Speed determined by duty cycle = OC1/2RS / 800 
 // Need to build UART after I ensure that motors have the correct code, work properly
 
 
-void setServo_1(int Val) {
-    OC1RS = Val;
-}
-
-void setServo_2(int Val) {
-    OC2RS = Val;
-}
-void setForward(void){
-    setServo_1(400);
-    setServo_2(400);
-}
-void setLeft(void){
-    setServo_1(200);  
-    setServo_2(400);
-}
-void setRight(void){
-    setServo_1(400);
-    setServo_2(200);
-}
-void setStop(void){
-    setServo_1(0);
-    setServo_2(0);
-}
 
 
     // PIC24FJ64GA002 Configuration Bit Settings
     // CW1: FLASH CONFIGURATION WORD 1 (see PIC24 Family Reference Manual 24.1)
-//    #pragma config ICS = PGx1          // Comm Channel Select (Emulator EMUC1/EMUD1 pins are shared with PGC1/PGD1)
-//    #pragma config FWDTEN = OFF        // Watchdog Timer Enable (Watchdog Timer is disabled)
-//    #pragma config GWRP = OFF          // General Code Segment Write Protect (Writes to program memory are allowed)
-//    #pragma config GCP = OFF           // General Code Segment Code Protect (Code protection is disabled)
-//    #pragma config JTAGEN = OFF        // JTAG Port Enable (JTAG port is disabled)
-//
-//
-//    // CW2: FLASH CONFIGURATION WORD 2 (see PIC24 Family Reference Manual 24.1)
-//    #pragma config POSCMOD = NONE           // Primary Oscillator Select (Primary oscillator disabled. 
-//                        // Primary Oscillator refers to an external osc connected to the OSC1 and OSC2 pins)
-//    #pragma config I2C1SEL = PRI       // I2C1 Pin Location Select (Use default SCL1/SDA1 pins)
-//    #pragma config IOL1WAY = OFF       // IOLOCK Protection (IOLOCK may be changed via unlocking seq)
-//    #pragma config OSCIOFNC = ON       // OSC2/CLKO/RC15 functions as port I/O (RC15)
-//    #pragma config FCKSM = CSECME      // Clock Switching and Monitor (Clock switching is enabled, 
-//                                           // Fail-Safe Clock Monitor is enabled)
-//    #pragma config FNOSC = FRCPLL      // Oscillator Select (Fast RC Oscillator with PLL module (FRCPLL))
+    #pragma config ICS = PGx1          // Comm Channel Select (Emulator EMUC1/EMUD1 pins are shared with PGC1/PGD1)
+    #pragma config FWDTEN = OFF        // Watchdog Timer Enable (Watchdog Timer is disabled)
+    #pragma config GWRP = OFF          // General Code Segment Write Protect (Writes to program memory are allowed)
+    #pragma config GCP = OFF           // General Code Segment Code Protect (Code protection is disabled)
+    #pragma config JTAGEN = OFF        // JTAG Port Enable (JTAG port is disabled)
+
+
+    // CW2: FLASH CONFIGURATION WORD 2 (see PIC24 Family Reference Manual 24.1)
+    #pragma config POSCMOD = NONE           // Primary Oscillator Select (Primary oscillator disabled. 
+                        // Primary Oscillator refers to an external osc connected to the OSC1 and OSC2 pins)
+    #pragma config I2C1SEL = PRI       // I2C1 Pin Location Select (Use default SCL1/SDA1 pins)
+    #pragma config IOL1WAY = OFF       // IOLOCK Protection (IOLOCK may be changed via unlocking seq)
+    #pragma config OSCIOFNC = ON       // OSC2/CLKO/RC15 functions as port I/O (RC15)
+    #pragma config FCKSM = CSECME      // Clock Switching and Monitor (Clock switching is enabled, 
+                                           // Fail-Safe Clock Monitor is enabled)
+    #pragma config FNOSC = FRCPLL      // Oscillator Select (Fast RC Oscillator with PLL module (FRCPLL))
     #include "xc.h"
 
     volatile unsigned int soil_buffer[BUFSIZE];
@@ -222,73 +159,80 @@ void setStop(void){
         return (int) (sum/NUMSAMPLES);        
     }
 
-
+long int counter = 0;
     int main(void) {
+        
         char water = 0;
         int P = 0;
         initBuffer();
         setup();
+        initServo();
         
-        SYSTEM_Initialize();
+//        SYSTEM_Initialize();
         lcd_init();
         delay_ms_asm(1000);
-        struct ConInfo* controller = getConPtr();
-        initWifi();
+//        struct ConInfo* controller = getConPtr();
+//        initWifi();
         
         delay_ms_asm(100);
 //        delay_ms(100); //let buffer fill need???
         while(1) {
-           int soil = getAvg(soil_buffer);
-           if (soil >= SOILDRY){ 
-               water = 1;
-           }
-           else if (soil <= SOILWET ) {
-               water = 0;
-           }
-           int light = getAvg(light_buffer);
-           if (light < DARK){
-               P = 1;
-           }
-           else{
-              P = 0;
-           }
-           if (water) {
-               // turn on pump
-               LATBbits.LATB14 = 0; //turn on pump 1
-               
-               delay_ms(1000); // delay for 1000ms
-               LATBbits.LATB14 = 1; // turn off pump 1
-            
-               delay_ms(5000); // delay for 5000ms 
+            setForward();
+            printFace();
+            if (counter == 250000) {
+                counter = 1;
+                int soil = getAvg(soil_buffer);
+                if (soil >= SOILDRY){ 
+                    water = 1;
+                }
+                else if (soil <= SOILWET ) {
+                    water = 0;
+                }
+                int light = getAvg(light_buffer);
+                if (light < DARK){
+                    P = 1;
+                }
+                else{
+                   P = 0;
+                }
+                if (water) {
+                    // turn on pump
+                    LATBbits.LATB14 = 0; //turn on pump 1
+
+                    delay_ms(1000); // delay for 1000ms
+                    LATBbits.LATB14 = 1; // turn off pump 1
+                    delay_ms(200);
+                   
+                }
         }
-       spinWifi();
-       getController();
-       printFace();
+//       spinWifi();
+//       getController();
        
-       if (
-               controller->drive_forward | 
-               controller->drive_backward |
-               controller->drive_left |
-               controller->drive_right
-               ) {
-               printf("con: %u %u %u %u\r\n",
-       (unsigned)controller->drive_forward,
-       (unsigned)controller->drive_backward,
-       (unsigned)controller->drive_left,
-       (unsigned)controller->drive_right);
-           }
-            
-       if (controller->drive_forward) {
-           setForward();
-       } else if (controller->drive_left) {
-           setLeft();
-       } else if (controller->drive_right) {
-           setRight();
-       } else {
-           setStop();
-       }
+//       if (
+//               controller->drive_forward | 
+//               controller->drive_backward |
+//               controller->drive_left |
+//               controller->drive_right
+//               ) {
+//               printf("con: %u %u %u %u\r\n",
+//       (unsigned)controller->drive_forward,
+//       (unsigned)controller->drive_backward,
+//       (unsigned)controller->drive_left,
+//       (unsigned)controller->drive_right);
+//           }
+//            
+//       if (controller->drive_forward) {
+//           setForward();
+//       } else if (controller->drive_left) {
+//           setLeft();
+//       } else if (controller->drive_right) {
+//           setRight();
+//       } else {
+//           setStop();
+//       }
            
-        }
+        counter++; }
+        
 
         return 0;
     }

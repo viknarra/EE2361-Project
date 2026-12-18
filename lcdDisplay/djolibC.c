@@ -117,7 +117,7 @@ void lcd_init(void) {
     
     lcd_cmd(0x3A);                  //Function Set RE=1  REV=0
     lcd_cmd(0x09);                  //Enable 3 / 4 line display 
-    lcd_cmd(0x06);                  //bottom view
+    lcd_cmd(0x05);                  //top view
     lcd_cmd(0x1E);                  //BS1=1         for bias 1/6 (BS1:BS0 = '11')
     
     lcd_cmd(0x39);                  //Function Set RE=0 IS=1
@@ -141,7 +141,7 @@ void lcd_clrDisplay(void) {
 }
 
 void lcd_setCursor(char x, char y) {
-    lcd_cmd((0x80 | (0x20 * y + x)));
+    lcd_cmd((0x80 | (0x20 * y) + 0x0A + x));
 }
 
 void lcd_printChar(char myChar) {
