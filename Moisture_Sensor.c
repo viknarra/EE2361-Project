@@ -154,20 +154,20 @@
     int main(void) {
         char water = 0;
         int P = 0;
-//        initBuffer();
+        initBuffer();
         setup();
         
-//        SYSTEM_Initialize();
+        SYSTEM_Initialize();
         lcd_init();
         delay_ms_asm(1000);
         struct ConInfo* controller = getConPtr();
-//        initWifi();
+        initWifi();
         
         delay_ms_asm(100);
 //        delay_ms(100); //let buffer fill need???
         while(1) {
-//           spinWifi();
-//           getController();
+           spinWifi();
+           getController();
            printFace();
            
            if (
