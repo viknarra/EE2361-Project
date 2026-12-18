@@ -7,8 +7,8 @@
 
     #define BUFSIZE 1024
     #define NUMSAMPLES 238
-    #define SOILDRY 746 // soil is dry if above this
-    #define SOILWET 700 // keep pump off if below this 
+    #define SOILDRY 600 // soil is dry if above this
+    #define SOILWET 400 // keep pump off if below this 
     #define DARK 400
     #include <p24Fxxxx.h>
     #include <xc.h>
@@ -43,19 +43,18 @@
 
         CLKDIVbits.RCDIV = 0;
 
-        // Configure AN0 & AN1 as analog input
+        // Configure AN9 & AN1 as analog input
         AD1PCFG = 0xFFFF;
-        AD1PCFGbits.PCFG0 = 0;  // AN0
-        AD1PCFGbits.PCFG4 = 0;  // AN9
+        AD1PCFGbits.PCFG1 = 0;  // AN1
+        AD1PCFGbits.PCFG9 = 0;  // AN9
 
-        TRISBbits.TRISB2 = 1;  
-        TRISAbits.TRISA1 = 1;
-        TRISBbits.TRISB8 = 0; //relay --> pump (IN1)
-        TRISBbits.TRISB9 = 0;  //relay --> pump (IN2)
-        LATBbits.LATB8 = 1; // 0 = Pump on, pump off = 1 pump 1 
-        LATBbits.LATB9 = 1;  // pump 2 start pump off
-        ODCBbits.ODB8 = 1; // Open Drain, difference: making LATB to 1 makes the pin floating
-        ODCBbits.ODB9 = 1;
+        TRISBbits.TRISB15 = 1;  // moisture
+        TRISAbits.TRISA1 = 1; //light
+        TRISBbits.TRISB14 = 0; //relay --> pump (IN1)
+        LATBbits.LATB14 = 1; // 0 = Pump on, pump off = 1 pump 1 
+
+        ODCBbits.ODB14 = 1; // Open Drain, difference: making LATB to 1 makes the pin floating
+
 
         // Initialize ADC registers
         AD1CON1 = 0;
@@ -64,7 +63,7 @@
         AD1CHS = 0;
 
     // Select pins
-        AD1CSSL = 0x0011;
+        AD1CSSL = 0b1000000010; 
 
         // ADC configuration
         AD1CON1bits.FORM = 0;    // Integer output
@@ -74,8 +73,8 @@
         AD1CON2bits.SMPI = 1;    // Interrupt after 2 conversion (can hold up to more)
         AD1CON2bits.BUFM = 0;    // One 16-word buffer
 
-        AD1CON3bits.SAMC = 20;   // Sampling time = 20 TAD
-        AD1CON3bits.ADCS = 2;    // ADC clock = 3 Tcy
+        AD1CON3bits.SAMC = 31;   // Sampling time = 20 TAD
+        AD1CON3bits.ADCS = 63;    // ADC clock = 3 Tcy
 
         AD1CON2bits.CSCNA = 1;  // enables scanning for both sensors 
         AD1CON2bits.SMPI = 1; // ADC1BUF0 hold AN0, AD1CONBUF2 holds AN1
@@ -90,15 +89,15 @@
     }
 
     void delay_ms (int time) {
-        T1CON = 0;
-        T1CONbits.TCKPS = 0b00;     // 1:1
-        TMR1 = 0;
-        PR1 = 15999; // 1ms 
-        _T1IF = 0;
-        T1CONbits.TON = 1;
+        T2CON = 0;
+        T2CONbits.TCKPS = 0b00;     // 1:1
+        TMR2 = 0;
+        PR2 = 15999; // 1ms 
+        _T2IF = 0;
+        T2CONbits.TON = 1;
         while (time--){ // count down until timer reaches zero
-            while (!_T1IF ); // every time 1 ms (1 period) is trigger _T1IF becomes 1. Count by 1 ms until time counts to 0
-            _T1IF = 0; 
+            while (!_T2IF ); // every time 1 ms (1 period) is trigger _T1IF becomes 1. Count by 1 ms until time counts to 0
+            _T2IF = 0; 
         }
     }
 
@@ -115,10 +114,8 @@
     }
 
     void __attribute__((interrupt, auto_psv)) _ADC1Interrupt(void) {
-
+        putVal();   
         _AD1IF = 0;
-
-        putVal();
     }
 
     void initBuffer(void) {
@@ -173,10 +170,10 @@
            }
            if (water) {
                // turn on pump
-               LATBbits.LATB8 = 0; //turn on pump 1
+               LATBbits.LATB14 = 0; //turn on pump 1
                
                delay_ms(1000); // delay for 1000ms
-               LATBbits.LATB8 = 1; // turn off pump 1
+               LATBbits.LATB14 = 1; // turn off pump 1
             
                delay_ms(5000); // delay for 5000ms 
            }

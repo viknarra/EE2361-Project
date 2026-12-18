@@ -34,18 +34,18 @@
 // Find what kind of motor driver I have (H-Bridge)??
 void initServo(void) {
     CLKDIVbits.RCDIV = 0;
-    TRISBbits.TRISB7 = 0;       // RB7 output
-    TRISBbits.TRISB6 = 0;       //RB6 output 
-    TRISBbits.TRISB4 = 0;       //RB4 output PH picks the direction (polarity) when 1 goes one direction when 0 goes other (motor 1)
-    TRISBbits.TRISB5 = 0;       // RB5 output PH for motor 2 
-    // PPS for OC1 -> RP7
+    TRISBbits.TRISB4 = 0;       // RB4 output both for motor
+    TRISBbits.TRISB12 = 0;       //RB12 output for motor
+    TRISAbits.TRISA3 = 0;       //RA3 output PH picks the direction (polarity) when 1 goes one direction when 0 goes other (motor 1)
+
+    // PPS for OC1 -> RP4
     __builtin_write_OSCCONL(OSCCON & 0xbf);
-    RPOR3bits.RP7R = 18;
+    RPOR2bits.RP4R = 18;
     __builtin_write_OSCCONL(OSCCON | 0x40);
     
-        // PPS for OC2 -> RP6
+        // PPS for OC2 -> RP11
     __builtin_write_OSCCONL(OSCCON & 0xbf);
-    RPOR3bits.RP6R = 19;
+    RPOR5bits.RP11R = 19;
     __builtin_write_OSCCONL(OSCCON | 0x40);
 
 
@@ -64,8 +64,7 @@ void initServo(void) {
     OC2CONbits.OCM = 0b110;
     
     //PH initialization
-    LATBbits.LATB4 = 1; //PH one direction motor 1 
-    LATBbits.LATB5 = 1; //PH one direction motor 2 
+    LATAbits.LATA3 = 1; //PH direction for both  motors
     
     // Timer 3 intialization
     T3CON = 0;
