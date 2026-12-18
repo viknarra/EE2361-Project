@@ -5,7 +5,6 @@
 
 const int CONTRAST = 0b110000;
 
-#pragma I2C2SEL = PRI
 
 // Delay from Assembly code
 void delay_ms_asm(unsigned int ms) {
@@ -16,6 +15,7 @@ void delay_ms_asm(unsigned int ms) {
 
 // Initialization functions
 void i2c1_init(void) {
+    AD1PCFG |= 0x0030;
     I2C2CONbits.I2CEN = 0;       
     I2C2BRG = 157;           // Baud rate generator reload value
     
@@ -46,7 +46,6 @@ void lcd_cmd(char cmd) {
 }
 
 void lcd_reset(void) {
-    AD1PCFG |= 0x1FFF;   //0001 1111 1111 1111
 //    TRISBbits.TRISB6 = 0;      // output (pin must also be digital, see AD1PCFG)
 //    LATBbits.LATB6  = 1;
     TRISAbits.TRISA0 = 0;

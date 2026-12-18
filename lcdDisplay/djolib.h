@@ -1,172 +1,70 @@
-#include <xc.h>
-#include <p24FJ64GA002.h>
+/* Microchip Technology Inc. and its subsidiaries.  You may use this software 
+ * and any derivatives exclusively with Microchip products. 
+ * 
+ * THIS SOFTWARE IS SUPPLIED BY MICROCHIP "AS IS".  NO WARRANTIES, WHETHER 
+ * EXPRESS, IMPLIED OR STATUTORY, APPLY TO THIS SOFTWARE, INCLUDING ANY IMPLIED 
+ * WARRANTIES OF NON-INFRINGEMENT, MERCHANTABILITY, AND FITNESS FOR A 
+ * PARTICULAR PURPOSE, OR ITS INTERACTION WITH MICROCHIP PRODUCTS, COMBINATION 
+ * WITH ANY OTHER PRODUCTS, OR USE IN ANY APPLICATION. 
+ *
+ * IN NO EVENT WILL MICROCHIP BE LIABLE FOR ANY INDIRECT, SPECIAL, PUNITIVE, 
+ * INCIDENTAL OR CONSEQUENTIAL LOSS, DAMAGE, COST OR EXPENSE OF ANY KIND 
+ * WHATSOEVER RELATED TO THE SOFTWARE, HOWEVER CAUSED, EVEN IF MICROCHIP HAS 
+ * BEEN ADVISED OF THE POSSIBILITY OR THE DAMAGES ARE FORESEEABLE.  TO THE 
+ * FULLEST EXTENT ALLOWED BY LAW, MICROCHIP'S TOTAL LIABILITY ON ALL CLAIMS 
+ * IN ANY WAY RELATED TO THIS SOFTWARE WILL NOT EXCEED THE AMOUNT OF FEES, IF 
+ * ANY, THAT YOU HAVE PAID DIRECTLY TO MICROCHIP FOR THIS SOFTWARE.
+ *
+ * MICROCHIP PROVIDES THIS SOFTWARE CONDITIONALLY UPON YOUR ACCEPTANCE OF THESE 
+ * TERMS. 
+ */
 
-#include "djolib.h"
+/* 
+ * File:                ./lcd   _display/djolib.h
+ * Author:              John Jeong
+ * Comments:            Header file for LCD display
+ * Revision history:    12/09/26  v.1
+ */
 
-const int CONTRAST = 0b110000;
+// This is a guard condition so that contents of this file are not included
+// more than once.  
+#ifndef DJOLIB_H
+#define	DJOLIB_H
 
+#ifndef __ASSEMBLER__
 
-// Delay from Assembly code
-void delay_ms_asm(unsigned int ms) {
-    while (ms--) {
-        delay_1ms_asm();
-    }
+#ifdef	__cplusplus
+extern "C" {
+#endif
+    extern long state;
+    
+    void i2c1_init(void);
+    void lcd_cmd(char cmd);
+    void lcd_init(void);
+
+    void lcd_reset(void);
+
+    void lcd_setCursor(char x, char y);
+    void lcd_CharSet(char rom);
+    void lcd_printChar(char myChar);
+    void lcd_printStr(const char *str);
+    void lcd_clrDisplay(void);
+    void lcd_setDisplay(void);
+
+    void delay_1ms_asm(void);
+    void delay_ms_asm(unsigned int ms);
+    
+    void delay_1us(void);
+    
+    
+    void printFace(void);
+    void printDrowsy3(void);
+
+#ifdef	__cplusplus
 }
+#endif /* __cplusplus */
 
-// Initialization functions
-void i2c1_init(void) {
-    AD1PCFG |= 0x0030;
-    I2C2CONbits.I2CEN = 0;       
-    I2C2BRG = 157;           // Baud rate generator reload value
-    
-    _MI2C2IF = 0;  
-    I2C2CONbits.DISSLW = 1;  // Slew rate control OFF (for 100 kHz mode)
-    I2C2CONbits.I2CEN  = 1;  // Enable the I2C1 module and take over SDA1/SCL1 pins
-}
+#endif // __ASSEMBLER__
 
+#endif	/* DJOLIB_H */
 
-void lcd_cmd(char cmd) {
-    I2C2CONbits.SEN = 1;        //start
-    while (I2C2CONbits.SEN);
-    
-    _MI2C2IF = 0; 
-    I2C2TRN = 0x78;             //address
-    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
-    
-    _MI2C2IF = 0; 
-    I2C2TRN = 0x00;             //control
-    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
-    
-    _MI2C2IF = 0; 
-    I2C2TRN = cmd;              //data
-    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
-    
-    I2C2CONbits.PEN = 1;        //stop
-    while (I2C2CONbits.PEN);
-}
-
-void lcd_reset(void) {
-//    TRISBbits.TRISB6 = 0;      // output (pin must also be digital, see AD1PCFG)
-//    LATBbits.LATB6  = 1;
-    TRISAbits.TRISA0 = 0;
-    LATAbits.LATA0 = 1;
-    delay_ms_asm(50);              // power-up wait
-//    LATBbits.LATB6  = 0;
-    LATAbits.LATA0 = 0;
-    delay_ms_asm(10);              // hold reset low
-//    LATBbits.LATB6  = 1;
-    LATAbits.LATA0 = 1;
-    delay_ms_asm(2);               // wait after reset release
-}
-
-void lcd_CharSet(char rom) {    //0 = ROM A,   4 = ROM B,  8 = ROM C
-    lcd_cmd(0x3A);              //Function set RE=1
-    
-    I2C2CONbits.SEN = 1;        // Start
-    while(I2C2CONbits.SEN);
-    
-    //Enable ROM character set selection
-    _MI2C2IF = 0;
-    I2C2TRN = 0x78;             // Address
-    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
-    
-    _MI2C2IF = 0;
-    I2C2TRN = 0x00;             // Control
-    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
-    
-    _MI2C2IF = 0;
-    I2C2TRN = 0x72;             // Data
-    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
-    
-    I2C2CONbits.PEN = 1;        // Stop
-    while (I2C2CONbits.PEN);
-    
-    //Select ROM character set
-    I2C2CONbits.SEN = 1;        // Start
-    while(I2C2CONbits.SEN);
-    
-    _MI2C2IF = 0;
-    I2C2TRN = 0x78;             // Address
-    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
-    
-    _MI2C2IF = 0;
-    I2C2TRN = 0x40;             // Control
-    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
-    
-    _MI2C2IF = 0;
-    I2C2TRN = (0x00 | rom);     // Data
-    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
-    
-    I2C2CONbits.PEN = 1;        // Stop
-    while (I2C2CONbits.PEN);
-    
-    lcd_cmd(0x38);              //Function set RE=0 
-}
-
-void lcd_setDisplay(char cmd) {
-    lcd_cmd(0x3A);
-    
-    lcd_cmd(cmd);
-        
-    lcd_cmd(0x3C);
-}
-
-void lcd_init(void) {
-    i2c1_init();
-    lcd_reset();
-    
-    lcd_cmd(0x3A);                  //Function Set RE=1  REV=0
-    lcd_cmd(0x09);                  //Enable 3 / 4 line display 
-    lcd_cmd(0x06);                  //bottom view
-    lcd_cmd(0x1E);                  //BS1=1         for bias 1/6 (BS1:BS0 = '11')
-    
-    lcd_cmd(0x39);                  //Function Set RE=0 IS=1
-    lcd_cmd(0x1B);                  //BS0=1         for bias 1/6 (BS1:BS0 = '11')
-    lcd_cmd(0x6E);                  //Divider on and set value
-    lcd_cmd(0x54 | CONTRAST>>4);    //Booster on and set contrast (DB1=C5, DB0=C4)
-    lcd_cmd(0x70 | CONTRAST);       //Set contrast (DB3-DB0=C3-C0)
-    
-    lcd_cmd(0x38);                  //Function Set RE=0 IS=0
-    lcd_cmd(0x0C);                  //Display on, cursor on, blink off
-    lcd_CharSet(0);                 //Select ROM A character set       
-    
-    lcd_cmd(0x01);                  //clear display 
-    lcd_setDisplay(0x38);           //set display
-}
-
-
-// Running display functions
-void lcd_clrDisplay(void) {
-    lcd_cmd(0x01);                  //clear display 
-}
-
-void lcd_setCursor(char x, char y) {
-    lcd_cmd((0x80 | (0x20 * y + x)));
-}
-
-void lcd_printChar(char myChar) {
-    I2C2CONbits.SEN = 1;        //start 
-    while (I2C2CONbits.SEN);
-    
-    _MI2C2IF = 0; 
-    I2C2TRN = 0x78;             //address
-    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
-    
-    _MI2C2IF = 0; 
-    I2C2TRN = 0x40;             //control
-    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
-    
-    _MI2C2IF = 0; 
-    I2C2TRN = myChar;           //data
-    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
-    
-    I2C2CONbits.PEN = 1;        //stop
-    while (I2C2CONbits.PEN);
-}
-
-void lcd_printStr(const char *str) {
-    while (*str) {
-        lcd_printChar(*str);
-        str++;
-    }
-}   
