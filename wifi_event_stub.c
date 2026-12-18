@@ -16,6 +16,7 @@ limitations under the License.
 
 #include "winc1500_api.h"
 #include "wifi_stubs.h"
+#include "wifi_lib.h"
 
 //#if defined(USING_AP_SCAN)
 // event flags for demo applications

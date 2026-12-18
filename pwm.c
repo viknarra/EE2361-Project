@@ -7,6 +7,7 @@
 #include <p24Fxxxx.h>
 #include <xc.h>
 #include <stdlib.h>
+#include "pwm.h"
 
 // PIC24FJ64GA002 Configuration Bit Settings
 // CW1: FLASH CONFIGURATION WORD 1 (see PIC24 Family Reference Manual 24.1)
@@ -33,7 +34,6 @@
 //Changing the speed on motors on the back to change directions. Need two OC's with same timer (write timer use timer 3). 
 // Find what kind of motor driver I have (H-Bridge)??
 void initServo(void) {
-    CLKDIVbits.RCDIV = 0;
     TRISBbits.TRISB4 = 0;       // RB4 output both for motor
     TRISBbits.TRISB12 = 0;       //RB12 output for motor
     TRISAbits.TRISA3 = 0;       //RA3 output PH picks the direction (polarity) when 1 goes one direction when 0 goes other (motor 1)
@@ -102,11 +102,4 @@ void setRight(void){
 void setStop(void){
     setServo_1(0);
     setServo_2(0);
-}
-
-int main(void)
-{
-    initServo();
-    setRight();
-    while (1);
 }

@@ -15,6 +15,81 @@
     #include <stdlib.h>
     #include "wifi_lib.h"
     #include "djolib.h"
+//    #include "pwm.h"
+#include "mcc.h"
+#include "stdio.h"
+
+void initServo(void) {
+    TRISBbits.TRISB4 = 0;       // RB4 output both for motor
+    TRISBbits.TRISB12 = 0;       //RB12 output for motor
+    TRISAbits.TRISA3 = 0;       //RA3 output PH picks the direction (polarity) when 1 goes one direction when 0 goes other (motor 1)
+
+    // PPS for OC1 -> RP4
+    __builtin_write_OSCCONL(OSCCON & 0xbf);
+    RPOR2bits.RP4R = 18;
+    __builtin_write_OSCCONL(OSCCON | 0x40);
+    
+        // PPS for OC2 -> RP11
+    __builtin_write_OSCCONL(OSCCON & 0xbf);
+    RPOR5bits.RP11R = 19;
+    __builtin_write_OSCCONL(OSCCON | 0x40);
+
+
+    // OC1 PWM mode   Left motor
+    OC1CON = 0;
+    OC1R = 0;          // start stopped
+    OC1RS = 0;          // How long motor stays HIGH during the period
+    OC1CONbits.OCTSEL = 1;      // timer 3
+    OC1CONbits.OCM = 0b110;
+
+    //OC2 PWM mode     Right motor
+    OC2CON = 0;
+    OC2R = 0;          // start stopped
+    OC2RS = 0;
+    OC2CONbits.OCTSEL = 1;      // timer 3
+    OC2CONbits.OCM = 0b110;
+    
+    //PH initialization
+    LATAbits.LATA3 = 1; //PH direction for both  motors
+    
+    // Timer 3 intialization
+    T3CON = 0;
+    T3CONbits.TCKPS = 0b00;     // 1:1
+    TMR3 = 0;
+    PR3 = 799; // 20kHz freq
+    T3CONbits.TON = 1;
+    
+}
+
+// To turn left the left motor should have less speed than the right mode
+// Speed determined by duty cycle = OC1/2RS / 800 
+// Need to build UART after I ensure that motors have the correct code, work properly
+
+
+void setServo_1(int Val) {
+    OC1RS = Val;
+}
+
+void setServo_2(int Val) {
+    OC2RS = Val;
+}
+void setForward(void){
+    setServo_1(400);
+    setServo_2(400);
+}
+void setLeft(void){
+    setServo_1(200);  
+    setServo_2(400);
+}
+void setRight(void){
+    setServo_1(400);
+    setServo_2(200);
+}
+void setStop(void){
+    setServo_1(0);
+    setServo_2(0);
+}
+
 
     // PIC24FJ64GA002 Configuration Bit Settings
     // CW1: FLASH CONFIGURATION WORD 1 (see PIC24 Family Reference Manual 24.1)
@@ -202,6 +277,16 @@
        (unsigned)controller->drive_left,
        (unsigned)controller->drive_right);
            }
+            
+       if (controller->drive_forward) {
+           setForward();
+       } else if (controller->drive_left) {
+           setLeft();
+       } else if (controller->drive_right) {
+           setRight();
+       } else {
+           setStop();
+       }
            
         }
 
