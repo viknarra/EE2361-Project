@@ -82,7 +82,7 @@ void SYSTEM_Initialize(void)
     PIN_MANAGER_Initialize();
     INTERRUPT_Initialize();
     CLOCK_Initialize();
-    UART2_Initialize();
+//    UART2_Initialize();
     SPI1_Initialize();
     EXT_INT_Initialize();
     TMR1_Initialize();
