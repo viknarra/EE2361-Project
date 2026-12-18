@@ -14,6 +14,7 @@
     #include <xc.h>
     #include <stdlib.h>
     #include "wifi_lib.h"
+    #include "djolib.h"
 
     // PIC24FJ64GA002 Configuration Bit Settings
     // CW1: FLASH CONFIGURATION WORD 1 (see PIC24 Family Reference Manual 24.1)
@@ -38,6 +39,8 @@
     volatile unsigned int soil_buffer[BUFSIZE];
     volatile unsigned int light_buffer[BUFSIZE];
     volatile unsigned int buffer_index = 0;
+    
+    extern long state = 0;
 
 
     void setup(void) {
@@ -90,18 +93,18 @@
         AD1CON1bits.ADON = 1;
     }
 
-    void delay_ms (int time) {
-        T1CON = 0;
-        T1CONbits.TCKPS = 0b00;     // 1:1
-        TMR1 = 0;
-        PR1 = 15999; // 1ms 
-        _T1IF = 0;
-        T1CONbits.TON = 1;
-        while (time--){ // count down until timer reaches zero
-            while (!_T1IF ); // every time 1 ms (1 period) is trigger _T1IF becomes 1. Count by 1 ms until time counts to 0
-            _T1IF = 0; 
-        }
-    }
+//    void delay_ms (int time) {
+//        T1CON = 0;
+//        T1CONbits.TCKPS = 0b00;     // 1:1
+//        TMR1 = 0;
+//        PR1 = 15999; // 1ms 
+//        _T1IF = 0;
+//        T1CONbits.TON = 1;
+//        while (time--){ // count down until timer reaches zero
+//            while (!_T1IF ); // every time 1 ms (1 period) is trigger _T1IF becomes 1. Count by 1 ms until time counts to 0
+//            _T1IF = 0; 
+//        }
+//    }
 
 
     void putVal() {
@@ -151,17 +154,21 @@
     int main(void) {
         char water = 0;
         int P = 0;
-        initBuffer();
+//        initBuffer();
         setup();
         
-        SYSTEM_Initialize();
+//        SYSTEM_Initialize();
+        lcd_init();
+        delay_ms_asm(1000);
         struct ConInfo* controller = getConPtr();
-        initWifi();
+//        initWifi();
         
-        delay_ms(100); //let buffer fill need???
+        delay_ms_asm(100);
+//        delay_ms(100); //let buffer fill need???
         while(1) {
-           spinWifi();
-           getController();
+//           spinWifi();
+//           getController();
+           printFace();
            
            if (
                    controller->drive_forward | 
@@ -176,32 +183,32 @@
            (unsigned)controller->drive_right);
            }
            
-           int soil = getAvg(soil_buffer);
-           if (soil >= SOILDRY){ 
-               water = 1;
-           }
-           else if (soil <= SOILWET ) {
-               water = 0;
-           }
-           int light = getAvg(light_buffer);
-           if (light < DARK){
-               P = 1;
-           }
-           else{
-              P = 0;
-           }
-           if(P){
-           //lcd display turn on
-           }
-           if (water) {
-               // turn on pump
-               LATBbits.LATB8 = 0; //turn on pump 1
-               
-               delay_ms(1000); // delay for 1000ms
-               LATBbits.LATB8 = 1; // turn off pump 1
-            
-               delay_ms(5000); // delay for 5000ms 
-           }
+//           int soil = getAvg(soil_buffer);
+//           if (soil >= SOILDRY){ 
+//               water = 1;
+//           }
+//           else if (soil <= SOILWET ) {
+//               water = 0;
+//           }
+//           int light = getAvg(light_buffer);
+//           if (light < DARK){
+//               P = 1;
+//           }
+//           else{
+//              P = 0;
+//           }
+//           if(P){
+//           //lcd display turn on
+//           }
+//           if (water) {
+//               // turn on pump
+//               LATBbits.LATB8 = 0; //turn on pump 1
+//               
+//               delay_ms(1000); // delay for 1000ms
+//               LATBbits.LATB8 = 1; // turn off pump 1
+//            
+//               delay_ms(5000); // delay for 5000ms 
+//           }
         }
 
         return 0;

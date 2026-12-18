@@ -1,10 +1,10 @@
 .include "xc.inc"
 
 .text
-.global _delay_1ms, _delay_1us
+.global _delay_1ms_asm, _delay_1us
     
    
-_delay_1ms:
+_delay_1ms_asm:
     repeat  #15983
     nop
     return
