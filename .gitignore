@@ -27,6 +27,7 @@
 # MPLAB X temporary files
 /debug/
 /nbproject/private/
+/nbproject/*
 
 # =====================================
 # Compiler generated files
@@ -42,3 +43,9 @@
 *.pre
 *.sdb
 *.sym
+
+zig-out/
+.zig-cache/
+zig-pkg/
+
+mcc-manifest-autosave.yml

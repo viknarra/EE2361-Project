@@ -7,99 +7,103 @@ const int CONTRAST = 0b110000;
 
 
 // Delay from Assembly code
-void delay_ms(unsigned int ms) {
+void delay_ms_asm(unsigned int ms) {
     while (ms--) {
-        delay_1ms();
+        delay_1ms_asm();
     }
 }
 
 // Initialization functions
 void i2c1_init(void) {
-    I2C1CONbits.I2CEN = 0;       
-    I2C1BRG = 157;           // Baud rate generator reload value
+    AD1PCFG |= 0x0030;
+    I2C2CONbits.I2CEN = 0;       
+    I2C2BRG = 157;           // Baud rate generator reload value
     
-    _MI2C1IF = 0;  
-    I2C1CONbits.DISSLW = 1;  // Slew rate control OFF (for 100 kHz mode)
-    I2C1CONbits.I2CEN  = 1;  // Enable the I2C1 module and take over SDA1/SCL1 pins
+    _MI2C2IF = 0;  
+    I2C2CONbits.DISSLW = 1;  // Slew rate control OFF (for 100 kHz mode)
+    I2C2CONbits.I2CEN  = 1;  // Enable the I2C1 module and take over SDA1/SCL1 pins
 }
 
 
 void lcd_cmd(char cmd) {
-    I2C1CONbits.SEN = 1;        //start
-    while (I2C1CONbits.SEN);
+    I2C2CONbits.SEN = 1;        //start
+    while (I2C2CONbits.SEN);
     
-    _MI2C1IF = 0; 
-    I2C1TRN = 0x78;             //address
-    while (!_MI2C1IF || I2C1STATbits.TRSTAT);
+    _MI2C2IF = 0; 
+    I2C2TRN = 0x78;             //address
+    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
     
-    _MI2C1IF = 0; 
-    I2C1TRN = 0x00;             //control
-    while (!_MI2C1IF || I2C1STATbits.TRSTAT);
+    _MI2C2IF = 0; 
+    I2C2TRN = 0x00;             //control
+    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
     
-    _MI2C1IF = 0; 
-    I2C1TRN = cmd;              //data
-    while (!_MI2C1IF || I2C1STATbits.TRSTAT);
+    _MI2C2IF = 0; 
+    I2C2TRN = cmd;              //data
+    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
     
-    I2C1CONbits.PEN = 1;        //stop
-    while (I2C1CONbits.PEN);
+    I2C2CONbits.PEN = 1;        //stop
+    while (I2C2CONbits.PEN);
 }
 
 void lcd_reset(void) {
-    AD1PCFG |= 0x1FFF;   //0001 1111 1111 1111
-    TRISBbits.TRISB6 = 0;      // output (pin must also be digital, see AD1PCFG)
-    LATBbits.LATB6  = 1;
-    delay_ms(50);              // power-up wait
-    LATBbits.LATB6  = 0;
-    delay_ms(10);              // hold reset low
-    LATBbits.LATB6  = 1;
-    delay_ms(2);               // wait after reset release
+//    TRISBbits.TRISB6 = 0;      // output (pin must also be digital, see AD1PCFG)
+//    LATBbits.LATB6  = 1;
+    TRISAbits.TRISA0 = 0;
+    LATAbits.LATA0 = 1;
+    delay_ms_asm(50);              // power-up wait
+//    LATBbits.LATB6  = 0;
+    LATAbits.LATA0 = 0;
+    delay_ms_asm(10);              // hold reset low
+//    LATBbits.LATB6  = 1;
+    LATAbits.LATA0 = 1;
+    delay_ms_asm(2);               // wait after reset release
 }
 
 void lcd_CharSet(char rom) {    //0 = ROM A,   4 = ROM B,  8 = ROM C
     lcd_cmd(0x3A);              //Function set RE=1
     
-    I2C1CONbits.SEN = 1;        // Start
-    while(I2C1CONbits.SEN);
+    I2C2CONbits.SEN = 1;        // Start
+    while(I2C2CONbits.SEN);
     
     //Enable ROM character set selection
-    _MI2C1IF = 0;
-    I2C1TRN = 0x78;             // Address
-    while (!_MI2C1IF || I2C1STATbits.TRSTAT);
+    _MI2C2IF = 0;
+    I2C2TRN = 0x78;             // Address
+    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
     
-    _MI2C1IF = 0;
-    I2C1TRN = 0x00;             // Control
-    while (!_MI2C1IF || I2C1STATbits.TRSTAT);
+    _MI2C2IF = 0;
+    I2C2TRN = 0x00;             // Control
+    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
     
-    _MI2C1IF = 0;
-    I2C1TRN = 0x72;             // Data
-    while (!_MI2C1IF || I2C1STATbits.TRSTAT);
+    _MI2C2IF = 0;
+    I2C2TRN = 0x72;             // Data
+    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
     
-    I2C1CONbits.PEN = 1;        // Stop
-    while (I2C1CONbits.PEN);
+    I2C2CONbits.PEN = 1;        // Stop
+    while (I2C2CONbits.PEN);
     
     //Select ROM character set
-    I2C1CONbits.SEN = 1;        // Start
-    while(I2C1CONbits.SEN);
+    I2C2CONbits.SEN = 1;        // Start
+    while(I2C2CONbits.SEN);
     
-    _MI2C1IF = 0;
-    I2C1TRN = 0x78;             // Address
-    while (!_MI2C1IF || I2C1STATbits.TRSTAT);
+    _MI2C2IF = 0;
+    I2C2TRN = 0x78;             // Address
+    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
     
-    _MI2C1IF = 0;
-    I2C1TRN = 0x40;             // Control
-    while (!_MI2C1IF || I2C1STATbits.TRSTAT);
+    _MI2C2IF = 0;
+    I2C2TRN = 0x40;             // Control
+    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
     
-    _MI2C1IF = 0;
-    I2C1TRN = (0x00 | rom);     // Data
-    while (!_MI2C1IF || I2C1STATbits.TRSTAT);
+    _MI2C2IF = 0;
+    I2C2TRN = (0x00 | rom);     // Data
+    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
     
-    I2C1CONbits.PEN = 1;        // Stop
-    while (I2C1CONbits.PEN);
+    I2C2CONbits.PEN = 1;        // Stop
+    while (I2C2CONbits.PEN);
     
     lcd_cmd(0x38);              //Function set RE=0 
 }
 
-lcd_setDisplay(char cmd) {
+void lcd_setDisplay(char cmd) {
     lcd_cmd(0x3A);
     
     lcd_cmd(cmd);
@@ -141,23 +145,23 @@ void lcd_setCursor(char x, char y) {
 }
 
 void lcd_printChar(char myChar) {
-    I2C1CONbits.SEN = 1;        //start 
-    while (I2C1CONbits.SEN);
+    I2C2CONbits.SEN = 1;        //start 
+    while (I2C2CONbits.SEN);
     
-    _MI2C1IF = 0; 
-    I2C1TRN = 0x78;             //address
-    while (!_MI2C1IF || I2C1STATbits.TRSTAT);
+    _MI2C2IF = 0; 
+    I2C2TRN = 0x78;             //address
+    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
     
-    _MI2C1IF = 0; 
-    I2C1TRN = 0x40;             //control
-    while (!_MI2C1IF || I2C1STATbits.TRSTAT);
+    _MI2C2IF = 0; 
+    I2C2TRN = 0x40;             //control
+    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
     
-    _MI2C1IF = 0; 
-    I2C1TRN = myChar;           //data
-    while (!_MI2C1IF || I2C1STATbits.TRSTAT);
+    _MI2C2IF = 0; 
+    I2C2TRN = myChar;           //data
+    while (!_MI2C2IF || I2C2STATbits.TRSTAT);
     
-    I2C1CONbits.PEN = 1;        //stop
-    while (I2C1CONbits.PEN);
+    I2C2CONbits.PEN = 1;        //stop
+    while (I2C2CONbits.PEN);
 }
 
 void lcd_printStr(const char *str) {

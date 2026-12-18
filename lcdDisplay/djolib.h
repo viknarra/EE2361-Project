@@ -49,14 +49,16 @@ extern "C" {
     void lcd_printChar(char myChar);
     void lcd_printStr(const char *str);
     void lcd_clrDisplay(void);
+    void lcd_setDisplay(char c);
 
-    void delay_1ms(void);
-    void delay_ms(unsigned int ms);
+    void delay_1ms_asm(void);
+    void delay_ms_asm(unsigned int ms);
     
     void delay_1us(void);
     
     
     void printFace(void);
+    void printDrowsy3(void);
 
 #ifdef	__cplusplus
 }

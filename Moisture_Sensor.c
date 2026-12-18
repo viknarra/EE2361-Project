@@ -13,30 +13,34 @@
     #include <p24Fxxxx.h>
     #include <xc.h>
     #include <stdlib.h>
+    #include "wifi_lib.h"
+    #include "djolib.h"
 
     // PIC24FJ64GA002 Configuration Bit Settings
     // CW1: FLASH CONFIGURATION WORD 1 (see PIC24 Family Reference Manual 24.1)
-    #pragma config ICS = PGx1          // Comm Channel Select (Emulator EMUC1/EMUD1 pins are shared with PGC1/PGD1)
-    #pragma config FWDTEN = OFF        // Watchdog Timer Enable (Watchdog Timer is disabled)
-    #pragma config GWRP = OFF          // General Code Segment Write Protect (Writes to program memory are allowed)
-    #pragma config GCP = OFF           // General Code Segment Code Protect (Code protection is disabled)
-    #pragma config JTAGEN = OFF        // JTAG Port Enable (JTAG port is disabled)
-
-
-    // CW2: FLASH CONFIGURATION WORD 2 (see PIC24 Family Reference Manual 24.1)
-    #pragma config POSCMOD = NONE           // Primary Oscillator Select (Primary oscillator disabled. 
-                        // Primary Oscillator refers to an external osc connected to the OSC1 and OSC2 pins)
-    #pragma config I2C1SEL = PRI       // I2C1 Pin Location Select (Use default SCL1/SDA1 pins)
-    #pragma config IOL1WAY = OFF       // IOLOCK Protection (IOLOCK may be changed via unlocking seq)
-    #pragma config OSCIOFNC = ON       // OSC2/CLKO/RC15 functions as port I/O (RC15)
-    #pragma config FCKSM = CSECME      // Clock Switching and Monitor (Clock switching is enabled, 
-                                           // Fail-Safe Clock Monitor is enabled)
-    #pragma config FNOSC = FRCPLL      // Oscillator Select (Fast RC Oscillator with PLL module (FRCPLL))
+//    #pragma config ICS = PGx1          // Comm Channel Select (Emulator EMUC1/EMUD1 pins are shared with PGC1/PGD1)
+//    #pragma config FWDTEN = OFF        // Watchdog Timer Enable (Watchdog Timer is disabled)
+//    #pragma config GWRP = OFF          // General Code Segment Write Protect (Writes to program memory are allowed)
+//    #pragma config GCP = OFF           // General Code Segment Code Protect (Code protection is disabled)
+//    #pragma config JTAGEN = OFF        // JTAG Port Enable (JTAG port is disabled)
+//
+//
+//    // CW2: FLASH CONFIGURATION WORD 2 (see PIC24 Family Reference Manual 24.1)
+//    #pragma config POSCMOD = NONE           // Primary Oscillator Select (Primary oscillator disabled. 
+//                        // Primary Oscillator refers to an external osc connected to the OSC1 and OSC2 pins)
+//    #pragma config I2C1SEL = PRI       // I2C1 Pin Location Select (Use default SCL1/SDA1 pins)
+//    #pragma config IOL1WAY = OFF       // IOLOCK Protection (IOLOCK may be changed via unlocking seq)
+//    #pragma config OSCIOFNC = ON       // OSC2/CLKO/RC15 functions as port I/O (RC15)
+//    #pragma config FCKSM = CSECME      // Clock Switching and Monitor (Clock switching is enabled, 
+//                                           // Fail-Safe Clock Monitor is enabled)
+//    #pragma config FNOSC = FRCPLL      // Oscillator Select (Fast RC Oscillator with PLL module (FRCPLL))
     #include "xc.h"
 
     volatile unsigned int soil_buffer[BUFSIZE];
     volatile unsigned int light_buffer[BUFSIZE];
     volatile unsigned int buffer_index = 0;
+    
+    extern long state = 0;
 
 
     void setup(void) {
@@ -149,7 +153,15 @@
         int P = 0;
         initBuffer();
         setup();
-        delay_ms(100); //let buffer fill need???
+        
+        SYSTEM_Initialize();
+        lcd_init();
+        delay_ms_asm(1000);
+        struct ConInfo* controller = getConPtr();
+        initWifi();
+        
+        delay_ms_asm(100);
+//        delay_ms(100); //let buffer fill need???
         while(1) {
            int soil = getAvg(soil_buffer);
            if (soil >= SOILDRY){ 
@@ -165,9 +177,6 @@
            else{
               P = 0;
            }
-           if(P){
-           //lcd display turn on
-           }
            if (water) {
                // turn on pump
                LATBbits.LATB14 = 0; //turn on pump 1
@@ -176,7 +185,24 @@
                LATBbits.LATB14 = 1; // turn off pump 1
             
                delay_ms(5000); // delay for 5000ms 
+        }
+       spinWifi();
+       getController();
+       printFace();
+       
+       if (
+               controller->drive_forward | 
+               controller->drive_backward |
+               controller->drive_left |
+               controller->drive_right
+               ) {
+               printf("con: %u %u %u %u\r\n",
+       (unsigned)controller->drive_forward,
+       (unsigned)controller->drive_backward,
+       (unsigned)controller->drive_left,
+       (unsigned)controller->drive_right);
            }
+           
         }
 
         return 0;
