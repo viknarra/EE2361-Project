@@ -9,7 +9,6 @@ volatile unsigned int soil_buffer[BUFSIZE];
 volatile unsigned int light_buffer[BUFSIZE];
 volatile unsigned int buffer_index = 0;
 
-extern long state = 0;
 
 void initBuffer(void) {
 
