@@ -8,7 +8,7 @@ extern "C" {
 #endif
     extern long state;
     
-    void i2c1_init(void);
+    void i2c2_init(void);
     void lcd_cmd(char cmd);
     void lcd_init(void);
 
