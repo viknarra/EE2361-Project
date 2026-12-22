@@ -18,8 +18,6 @@ limitations under the License.
 #include "wifi_stubs.h"
 #include "wifi_lib.h"
 
-//#if defined(USING_AP_SCAN)
-// event flags for demo applications
 static bool g_driverInitComplete;
 static bool g_scanComplete;
 static bool g_scanResultReady;
@@ -29,6 +27,9 @@ static bool g_rssiReady;
 static bool g_provisionInfoReady;
 static bool g_wpsReady;
 static bool g_prngReady;
+
+
+
 
 void m2m_wifi_handle_events(t_m2mWifiEventType eventCode, t_wifiEventData *p_eventData) {
     switch (eventCode) {
@@ -57,13 +58,6 @@ void m2m_wifi_handle_events(t_m2mWifiEventType eventCode, t_wifiEventData *p_eve
 
             // event data in p_eventData->ipConfig
             dprintf("   EVENT: M2M_WIFI_IP_ADDRESS_ASSIGNED_EVENT\n");
-            //            p_eventData->ipConfig.u32DhcpLeaseTime = FIX_ENDIAN_32(g_eventData.ipConfig.u32DhcpLeaseTime);
-            //            uint32_t ip = g_eventData.ipConfig.u32StaticIp;
-            //            printf("IP assigned: %u.%u.%u.%u\r\n",
-            //                    (unsigned) ((ip >> 24) & 0xFF),
-            //                    (unsigned) ((ip >> 16) & 0xFF),
-            //                    (unsigned) ((ip >> 8) & 0xFF),
-            //                    (unsigned) (ip & 0xFF));
             g_ipAddressAssigned = true;
             wifi_record_ip_address(p_eventData->ipConfig.u32StaticIp);
             break;

@@ -10,7 +10,6 @@
             <make-dep-projects/>
             <sourceRootList>
                 <sourceRootElem>.</sourceRootElem>
-                <sourceRootElem>../EE2361.X</sourceRootElem>
             </sourceRootList>
             <confList>
                 <confElem>

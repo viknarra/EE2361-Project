@@ -1,6 +1,5 @@
 #include <xc.h>
 #include <p24FJ64GA002.h>
-
 #include "djolib.h"
 
 const long IDLETIME1 = 360000;      //LookAround end

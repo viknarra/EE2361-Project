@@ -15,9 +15,6 @@ limitations under the License.
 ==============================================================================*/
 
 #include "winc1500_api.h"
-//#include "demo_config.h"
-
-//#if defined(USING_AP_SCAN)
 
 void m2m_ota_handle_events(t_m2mOtaEventType eventCode, t_m2mOtaEventData *p_eventData)
 {
@@ -27,5 +24,3 @@ void m2m_ota_handle_events(t_m2mOtaEventType eventCode, t_m2mOtaEventData *p_eve
             break;
     }
 }
-
-//#endif // USING_AP_SCAN

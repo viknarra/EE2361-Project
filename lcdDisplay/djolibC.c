@@ -1,10 +1,8 @@
 #include <xc.h>
 #include <p24FJ64GA002.h>
-
 #include "djolib.h"
 
 const int CONTRAST = 0b110000;
-
 
 // Delay from Assembly code
 void delay_ms_asm(unsigned int ms) {
@@ -46,15 +44,11 @@ void lcd_cmd(char cmd) {
 }
 
 void lcd_reset(void) {
-//    TRISBbits.TRISB6 = 0;      // output (pin must also be digital, see AD1PCFG)
-//    LATBbits.LATB6  = 1;
     TRISAbits.TRISA0 = 0;
     LATAbits.LATA0 = 1;
     delay_ms_asm(50);              // power-up wait
-//    LATBbits.LATB6  = 0;
     LATAbits.LATA0 = 0;
     delay_ms_asm(10);              // hold reset low
-//    LATBbits.LATB6  = 1;
     LATAbits.LATA0 = 1;
     delay_ms_asm(2);               // wait after reset release
 }
