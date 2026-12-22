@@ -12,14 +12,14 @@ void delay_ms_asm(unsigned int ms) {
 }
 
 // Initialization functions
-void i2c1_init(void) {
+void i2c2_init(void) {
     AD1PCFG |= 0x0030;
     I2C2CONbits.I2CEN = 0;       
     I2C2BRG = 157;           // Baud rate generator reload value
     
     _MI2C2IF = 0;  
     I2C2CONbits.DISSLW = 1;  // Slew rate control OFF (for 100 kHz mode)
-    I2C2CONbits.I2CEN  = 1;  // Enable the I2C1 module and take over SDA1/SCL1 pins
+    I2C2CONbits.I2CEN  = 1;  // Enable the I2C2 module and take over SDA1/SCL1 pins
 }
 
 
@@ -106,7 +106,7 @@ void lcd_setDisplay(char cmd) {
 }
 
 void lcd_init(void) {
-    i2c1_init();
+    i2c2_init();
     lcd_reset();
     
     lcd_cmd(0x3A);                  //Function Set RE=1  REV=0
