@@ -28,7 +28,21 @@ extern "C" {
     
     
     void printFace(void);
+    
+    void printDrowsy1(void);
+    void printDrowsy2(void);
     void printDrowsy3(void);
+    
+    void printLookLeft(void);
+    void printNeutralFace(void);
+    void printLookRight(void);
+    
+    void printSleepy1(void);
+    void printSleepy2(void);
+    
+    void printWoken(void);
+    
+    void printAngryFace(void);
 
 #ifdef	__cplusplus
 }
