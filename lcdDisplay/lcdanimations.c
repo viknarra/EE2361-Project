@@ -8,6 +8,10 @@ const long IDLETIME3 = 1200000;     //Sleeping end
 const long IDLETIME4 = 1265000;     //WakeUp end
 
 extern long state = 0;
+/*State bits:
+    [31:30] status:             [00] = idle,        [01] = driving
+    [29:28] animState:          [00] = neutral,     [01] = lookRight,   [10] = lookLeft
+    [27:0]  idleCount:          used for timing idle animations                         */
 
 void delay_us(unsigned int us) {
     while (us--) {
