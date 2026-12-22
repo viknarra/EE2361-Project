@@ -7,6 +7,7 @@ const long IDLETIME2 = 600000;      //Drowsy end
 const long IDLETIME3 = 1200000;     //Sleeping end
 const long IDLETIME4 = 1265000;     //WakeUp end
 
+extern long state = 0;
 
 void delay_us(unsigned int us) {
     while (us--) {
